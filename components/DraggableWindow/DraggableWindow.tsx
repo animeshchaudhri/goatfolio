@@ -1,5 +1,5 @@
 "use client";
-import React, { useRef, useState, useCallback } from "react";
+import React, { useRef, useState, useCallback, useLayoutEffect } from "react";
 import Draggable from "react-draggable";
 import { ResizableBox } from "react-resizable";
 import { useWindowSize } from "../../hooks/useWindowSize";
@@ -23,10 +23,13 @@ interface DraggableWindowProps {
   children: React.ReactNode;
 }
 
-// Parse CSS size string to px number, fallback to default
-function toPx(val: string | undefined, fallback: number): number {
+// Parse CSS size string to px number, fallback to default.
+// vh/vw need the browser window: on the server (and in the first client render, so hydration
+// matches) they use the fallback, and the real size is set in a layout effect after mount.
+function toPx(val: string | undefined, fallback: number, useViewport = true): number {
   if (!val) return fallback;
   if (val.endsWith("px")) return parseFloat(val);
+  if (!useViewport || typeof window === "undefined") return fallback;
   if (val.endsWith("vh")) return (parseFloat(val) / 100) * window.innerHeight;
   if (val.endsWith("vw")) return (parseFloat(val) / 100) * window.innerWidth;
   return fallback;
@@ -53,12 +56,29 @@ function DraggableWindow({
   // react-draggable preventDefaults touchstart outside `cancel`, which swallows taps on title-bar buttons
   const cancel = `${cancelSelector}, button`;
 
-  const initW = isFixedSize ? toPx(width, 750) : 600;
-  const initH = isFixedSize ? toPx(height, 500) : 400;
+  const initW = isFixedSize ? toPx(width, 750, false) : 600;
+  const initH = isFixedSize ? toPx(height, 500, false) : 400;
 
   const [size, setSize] = useState({ w: initW, h: initH });
   const [maximized, setMaximized] = useState(false);
   const [preMaxSize, setPreMaxSize] = useState({ w: initW, h: initH });
+  const [maxSize, setMaxSize] = useState<[number, number]>([Infinity, Infinity]);
+
+  // Browser-only sizes (vh/vw and the window bounds), applied before the first paint
+  useLayoutEffect(() => {
+    if (!isFixedSize) return;
+    const s = { w: toPx(width, 750), h: toPx(height, 500) };
+    setSize(s);
+    setPreMaxSize(s);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  useLayoutEffect(() => {
+    const onWin = () => setMaxSize([window.innerWidth, window.innerHeight]);
+    onWin();
+    window.addEventListener("resize", onWin);
+    return () => window.removeEventListener("resize", onWin);
+  }, []);
 
   const onResize = useCallback((_: React.SyntheticEvent, { size: s }: { size: { width: number; height: number } }) => {
     setSize({ w: s.width, h: s.height });
@@ -150,7 +170,7 @@ function DraggableWindow({
             height={size.h}
             onResize={onResize}
             minConstraints={[260, 28]}
-            maxConstraints={[window.innerWidth, window.innerHeight]}
+            maxConstraints={maxSize}
             resizeHandles={maximized || !resizable ? [] : ["se", "sw", "ne", "nw", "e", "w", "n", "s"]}
             className={`${className}`}
             style={{ overflow: "hidden", display: "flex", flexDirection: "column" }}
