@@ -6,6 +6,8 @@ description: "Zepp stopped pairing my Bip U Pro, so I moved it to Gadgetbridge, 
 
 My Amazfit Bip U Pro was dead without being broken. The battery was fine and the screen was fine. But the Zepp app wanted to pair it through Amazfit's servers, and that just stopped working. A watch that can't pair is a watch that only tells the time.
 
+That annoyed me more than it should have. I paid for this watch. It sits on my wrist and talks to my phone. If I own the hardware, I'm going to use it, whether or not some server somewhere still wants to talk to it.
+
 Now it does more than it ever did. I press the Alexa button, ask something, and a few seconds later the answer from my own AI agent shows up on my wrist. Amazon isn't involved at all.
 
 ## Getting it off Zepp
@@ -76,6 +78,10 @@ Along the way I made an air mouse out of the watch's accelerometer. Tilt to move
 Later the green light on the back of the watch stayed on, even with the watch lying on the desk. That light belongs to the heart rate sensor. My best guess is that the command I used to start the accelerometer stream switches the heart rate sensor on too, and a session that didn't exit cleanly never switched it off again. Sending the stop command is the fix.
 
 The app now tries to start the accelerometer on its own, and every live sensor switches itself off after two minutes.
+
+## Own your stuff
+
+None of this needed root, custom firmware or anyone's permission. The watch was always capable of all of it. It just needed something on the other end that wasn't a server that had stopped caring. That's how I think about every gadget I own now. If I own the hardware, I get to decide what it does.
 
 ## The code
 
