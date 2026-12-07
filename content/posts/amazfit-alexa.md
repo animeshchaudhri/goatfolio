@@ -10,6 +10,10 @@ That annoyed me more than it should have. I paid for this watch. It sits on my w
 
 Now it does more than it ever did. I press the Alexa button, ask something, and a few seconds later the answer from my own AI agent shows up on my wrist. Amazon isn't involved at all.
 
+<img src="/images/blog/amazfit-alexa/watch-screens.jpg" alt="A drawing of the watch, first listening, then showing an answer from my agent" width="440">
+
+*A drawing of what the watch shows, not a photo.*
+
 ## Getting it off Zepp
 
 Gadgetbridge is an open source app that replaces Zepp and a bunch of other watch apps. It doesn't even ask for internet access, so your health data stays on the phone.
@@ -47,6 +51,8 @@ The Zepp app has both versions in it. When I sent the four byte one, the watch s
 04 00 <handle> 01 00               what it was getting
 ```
 
+<img src="/images/blog/amazfit-alexa/receipt-bug.jpg" alt="Diagram comparing the five byte receipt, which ends in a network error, with the four byte receipt, which streams live" width="440">
+
 ## Making it useful
 
 Knowing the protocol is one thing. I wanted it to work without my laptop.
@@ -61,7 +67,19 @@ When I ask something, this is what happens.
 4. The plugin turns it into text with Whisper and asks Hermes.
 5. The answer goes back to the watch screen. The whole exchange also lands in my WhatsApp chat with Hermes.
 
+<img src="/images/blog/amazfit-alexa/how-it-works.jpg" alt="Diagram of the chain from the watch through Gadgetbridge, the app and the server plugin to Hermes, with the answer going back to the watch" width="440">
+
 A short question takes about five to fifteen seconds from when I stop talking to when the answer is on my wrist.
+
+The app keeps a history of what I asked and what came back, and it checks every link in the chain when I press Save & start, so I can see straight away which part is broken.
+
+<img src="/images/blog/amazfit-alexa/app-home.jpg" alt="The Hermes Watch home screen with status lights and a few conversations" width="300"> <img src="/images/blog/amazfit-alexa/app-settings.jpg" alt="The Hermes Watch settings screen with a live log under the Save and start button" width="300">
+
+*Left, a mockup of the home screen with demo conversations. Right, the real settings screen, with my server address blurred.*
+
+There is also a debug page. It can resend the last recording, play it back, buzz the watch, and show the raw traffic between the phone and the watch in hex. That page saved me a lot of guessing.
+
+<img src="/images/blog/amazfit-alexa/app-debug.jpg" alt="The debug page of the app with tool buttons and a log" width="300">
 
 ## What the watch can take
 
